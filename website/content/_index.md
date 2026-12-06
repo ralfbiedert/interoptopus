@@ -46,6 +46,19 @@ catch(Exception) { }
 """
 
 [[extra.code_tabs_section.tabs]]
+name = "Delphi"
+code = """
+```pascal
+var Created := THello.New;
+if Created.Tag <> 0 then
+  raise Exception.Create('Hello.world failed');
+Created.OkValue.Free;
+```
+
+[Delphi backend](https://crates.io/crates/interoptopus_delphi) · [Docs](https://docs.rs/interoptopus_delphi)
+"""
+
+[[extra.code_tabs_section.tabs]]
 name = "Other Languages"
 code = """
 ```python

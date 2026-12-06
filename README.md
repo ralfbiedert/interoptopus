@@ -56,6 +56,7 @@ Gated behind **feature flags**, these enable:
 | C#       | [**interoptopus_csharp**][interoptopus_csharp]   |  ✅     |
 | C        | [**interoptopus_c**][interoptopus_c]             |  ⏯️     |
 | Python   | [**interoptopus_cpython**][interoptopus_cpython] |  ⏯️     |
+| Delphi   | [**interoptopus_delphi**](https://crates.io/crates/interoptopus_delphi) · [Docs](https://docs.rs/interoptopus_delphi) | |
 | Other    | Write your own backend<sup>1</sup>               |   |
 
 <sup>✅</sup> Tier 1 target. Active maintenance and production use. Full support of all features.<br/>
