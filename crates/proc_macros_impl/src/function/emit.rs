@@ -1,7 +1,7 @@
 use proc_macro2::TokenStream;
 use quote::quote_spanned;
 use syn::spanned::Spanned;
-use syn::{ItemFn, ReturnType};
+use syn::{Ident, ItemFn, ReturnType};
 
 use crate::function::model::FunctionModel;
 
@@ -89,10 +89,11 @@ impl FunctionModel {
         let generics = &self.signature.generics;
         let where_clause = &generics.where_clause;
 
+        let inventory = Ident::new("inventory", self.name.span());
         let arguments = self.emit_arguments();
-        let parameter_registrations = self.emit_parameter_types();
+        let parameter_registrations = self.emit_parameter_types(&inventory);
         let return_type = self.emit_return_type();
-        let return_type_registration = self.emit_return_type_registration();
+        let return_type_registration = self.emit_return_type_registration(&inventory);
         let emission = self.emit_emission();
         let visibility = self.emit_visibility();
         let docs_tokens = self.emit_docs();
@@ -123,7 +124,7 @@ impl FunctionModel {
                     }
                 }
 
-                fn register(inventory: &mut impl ::interoptopus::inventory::Inventory) {
+                fn register(#inventory: &mut impl ::interoptopus::inventory::Inventory) {
                     // Register all parameter types
                     #(
                         #parameter_registrations;
@@ -133,7 +134,7 @@ impl FunctionModel {
                     #return_type_registration;
 
                     // Register the function itself
-                    inventory.register_function(Self::id(), Self::function());
+                    #inventory.register_function(Self::id(), Self::function());
                 }
             }
         }
@@ -156,14 +157,14 @@ impl FunctionModel {
             .collect()
     }
 
-    fn emit_parameter_types(&self) -> Vec<TokenStream> {
+    fn emit_parameter_types(&self, inventory: &Ident) -> Vec<TokenStream> {
         self.signature
             .inputs
             .iter()
             .map(|param| {
                 let ty = &param.ty;
                 quote_spanned! { param.ty.span() =>
-                    <#ty as ::interoptopus::lang::types::TypeInfo>::register(inventory)
+                    <#ty as ::interoptopus::lang::types::TypeInfo>::register(#inventory)
                 }
             })
             .collect()
@@ -180,13 +181,13 @@ impl FunctionModel {
         }
     }
 
-    fn emit_return_type_registration(&self) -> TokenStream {
+    fn emit_return_type_registration(&self, inventory: &Ident) -> TokenStream {
         match &self.signature.output {
             ReturnType::Default => quote_spanned! { self.name.span() =>
-                <() as ::interoptopus::lang::types::TypeInfo>::register(inventory)
+                <() as ::interoptopus::lang::types::TypeInfo>::register(#inventory)
             },
             ReturnType::Type(_, ty) => quote_spanned! { ty.span() =>
-                <#ty as ::interoptopus::lang::types::TypeInfo>::register(inventory)
+                <#ty as ::interoptopus::lang::types::TypeInfo>::register(#inventory)
             },
         }
     }
