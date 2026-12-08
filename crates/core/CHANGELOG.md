@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.7](https://github.com/ralfbiedert/interoptopus/compare/interoptopus-v0.16.6...interoptopus-v0.16.7)
+
+
 ## [0.15.0-alpha.17](https://github.com/ralfbiedert/interoptopus/compare/interoptopus-v0.15.0-alpha.16...interoptopus-v0.15.0-alpha.17)
 
 ### 🚜 Refactor
