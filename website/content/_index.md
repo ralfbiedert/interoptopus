@@ -49,7 +49,7 @@ catch(Exception) { }
 name = "Delphi"
 code = """
 ```pascal
-var Created := THello.New;
+var Created := THello.World;
 if Created.Tag <> 0 then
   raise Exception.Create('Hello.world failed');
 Created.OkValue.Free;
