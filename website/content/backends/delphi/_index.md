@@ -16,23 +16,23 @@ Add the backend to your binding generator:
 
 ```toml
 [dependencies]
-interoptopus = { version = "=0.16.6", features = ["macros"] }
-interoptopus_delphi = "0.1.0"
-interoptopus_delphi_types = "0.1.0"
+interoptopus = { version = "=0.16.7", features = ["macros"] }
+interoptopus_delphi = "0.1.2"
+interoptopus_delphi_types = "0.1.1"
 ```
 
-Pass your inventory to `DelphiBackend`:
+Pass your inventory to `DelphiBackend`. By default, the generated unit matches the generator's compiled architecture.
 
 ```rust
-use interoptopus_delphi::{DelphiBackend, DelphiConfig, Target};
+use interoptopus_delphi::{DelphiBackend, DelphiConfig};
 
-let mut config = DelphiConfig::for_target(Target::X64);
+let mut config = DelphiConfig::default();
 config.unit_name = "ZlibRs".into();
 let bindings = DelphiBackend::new(config).generate(&ffi_inventory())?;
-std::fs::write("ZlibRs.pas", bindings.unit.replace('\n', "\r\n"))?;
+std::fs::write("ZlibRs.pas", bindings.unit)?;
 ```
 
-The [zlib-rs example](https://github.com/AccredoNZ/interoptopus-delphi/tree/main/examples/zlib-rs-delphi) shows the complete build for both targets.
+The [zlib-rs example](https://github.com/AccredoNZ/interoptopus-delphi/tree/main/examples/zlib-rs-delphi) automates generation and the Delphi build for both targets.
 
 
 ## Functions
@@ -127,7 +127,7 @@ Vector and slice elements must have the same bitwise layout in Rust and Delphi. 
 
 ## Services
 
-Services become Delphi classes. Each constructor becomes a `New` class function that returns a `Result` record. The object in `OkValue` owns the Rust instance. Free it to drop the Rust instance.
+Services become Delphi classes. Constructors retain their names in PascalCase and return a `Result` record. The object in `OkValue` owns the Rust instance. Free it to drop the Rust instance.
 
 ```rust
 #[ffi(service)]
@@ -148,7 +148,7 @@ impl TestService {
 ```
 
 ```pascal
-var Created := TTestService.New(42);
+var Created := TTestService.Create(42);
 if Created.Tag <> 0 then
   raise Exception.Create('TestService.create failed');
 var Service := Created.OkValue;
