@@ -18,6 +18,7 @@ jobs:
     needs: run-tests
     permissions:
       contents: write
+      pull-requests: read
     steps:
       - name: Code - Checkout
         uses: actions/checkout@v7
@@ -27,7 +28,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
       - name: Run release-plz
         id: release-plz
-        uses: release-plz/action@v0.5.104
+        uses: release-plz/action@v0.5.149
         with:
           command: release
         env:
@@ -56,10 +57,11 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
       - name: Run release-plz
-        uses: release-plz/action@v0.5.104
+        uses: release-plz/action@v0.5.149
         with:
           command: release-pr
         env:
