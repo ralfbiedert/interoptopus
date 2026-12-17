@@ -16,7 +16,7 @@ internal unsafe struct Unmanaged
         var _managed = new {{ name }}();
         _managed._variant = _variant;
         {%- for v in variants %}
-        if (_variant == {{ v.id }}) _managed._{{ v.name }} = _{{ v.name }}._{{ v.name }}{{ v.to_managed }};
+        if (_variant == {{ v.id }}) _managed._{{ v.name }} = {{ v.to_managed }};
         {%- endfor %}
         return _managed;
     }

@@ -66,11 +66,21 @@ impl Pass {
             // but internally must call the correct method based on conversion category.
             let marshaller_to_unmanaged = managed.to_unmanaged_name(*type_id);
             let marshaller_to_managed = managed.to_managed_name(*type_id);
+            let scalar_type = managed.scalar_type(*type_id);
+            let is_scalar = scalar_type.is_some();
 
             let mut context = Context::new();
             context.insert("name", name);
             context.insert("struct_or_class", struct_or_class);
             context.insert("is_disposable", &is_disposable);
+            context.insert("is_scalar", &is_scalar);
+            context.insert("scalar_type", scalar_type.unwrap_or(""));
+            if is_scalar && let Some(field) = composite.fields.first() {
+                context.insert("scalar_field_name", &field.name);
+                context.insert("scalar_field_from_unmanaged", &managed.to_managed_expr(field.ty, "unmanaged"));
+                context.insert("scalar_field_to_unmanaged", &managed.to_unmanaged_expr(field.ty, &field.name));
+                context.insert("scalar_field_as_unmanaged", &managed.as_unmanaged_expr(field.ty, &field.name));
+            }
             context.insert("visibility", &ty.visibility.to_string());
             context.insert("unmanaged", &unmanaged);
             context.insert("to_unmanaged", &to_unmanaged);

@@ -7,7 +7,7 @@ internal Unmanaged {{ to_unmanaged }}()
     {%- if field.custom_to_unmanaged %}
     {{ field.custom_to_unmanaged | indent }}
     {%- else %}
-    _unmanaged.{{ field.name }} = {{ field.name }}{{ field.to_unmanaged }};
+    _unmanaged.{{ field.name }} = {{ field.to_unmanaged }};
     {%- endif %}
     {%- endfor %}
     return _unmanaged;

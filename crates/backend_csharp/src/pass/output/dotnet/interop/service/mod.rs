@@ -70,7 +70,7 @@ pub(super) fn service_aware_args(
                 // Ref service param — dereference the pointer-to-handle, then AsManaged (no free).
                 format!("new {svc_name}.Unmanaged {{ _handle = Marshal.ReadIntPtr({}) }}.AsManaged()", a.name)
             } else {
-                format!("{}{}", a.name, unmanaged_conversion.to_managed_suffix(a.ty))
+                unmanaged_conversion.to_managed_expr(a.ty, &a.name)
             }
         })
         .collect();
@@ -109,7 +109,7 @@ pub(super) fn service_aware_args_except_last(
             } else if let Some(svc_name) = resolve_double_ptr_to_service_name(a.ty, types) {
                 format!("new {svc_name}.Unmanaged {{ _handle = Marshal.ReadIntPtr({}) }}.AsManaged()", a.name)
             } else {
-                format!("{}{}", a.name, unmanaged_conversion.to_managed_suffix(a.ty))
+                unmanaged_conversion.to_managed_expr(a.ty, &a.name)
             }
         })
         .collect();

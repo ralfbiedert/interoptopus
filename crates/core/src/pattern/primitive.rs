@@ -1,8 +1,7 @@
 //! FFI-safe wrappers for primitive types that lack a stable C ABI.
 //!
-//! Rust's `bool` is not guaranteed to have the same representation as C's
-//! `_Bool`. [`Bool`] is a single-byte `repr(C)` type where `1` is `true`
-//! and `0` is `false`, making it safe to pass across the FFI boundary.
+//! [`Bool`] is a `#[repr(transparent)]` wrapper with the ABI of a `u8`.
+//! It accepts every byte value and treats only `1` as `true` (and `0` as `false`).
 
 use crate::inventory::{Inventory, TypeId};
 use crate::lang::meta::{Docs, Emission, FileEmission, Visibility};

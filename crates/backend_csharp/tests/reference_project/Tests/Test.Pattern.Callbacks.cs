@@ -9,6 +9,54 @@ using Interop = My.Company.Interop;
 public class TestPatternDelegates
 {
     [Fact]
+    public void pattern_callback_flags()
+    {
+        Bool first = true;
+        Bool second = false;
+        Interop.pattern_callback_flags((_, _, _, _, _, _, _, _, x, y) => (first, second) = (x, y));
+
+        Assert.False(first.Is);
+        Assert.True(second.Is);
+    }
+
+    [Fact]
+    public void pattern_callback_enum_flags()
+    {
+        var first = EnumDocumented.A;
+        var second = EnumDocumented.A;
+        var rval = Interop.pattern_callback_enum_flags((_, _, _, _, _, _, _, _, x, y) =>
+        {
+            first = x;
+            second = y;
+            return EnumDocumented.C;
+        });
+
+        Assert.Equal(EnumDocumented.B, first);
+        Assert.Equal(EnumDocumented.C, second);
+        Assert.Equal(EnumDocumented.C, rval);
+    }
+
+    [Fact]
+    public void pattern_callback_transparent_flags()
+    {
+        byte first = 0;
+        byte second = 0;
+        float third = 0;
+        var rval = Interop.pattern_callback_transparent_flags((_, _, _, _, _, _, _, _, x, y, z) =>
+        {
+            first = x.field_0;
+            second = y.field_0;
+            third = z.field_0;
+            return new TransparentF32 { field_0 = z.field_0 * 2.0f };
+        });
+
+        Assert.Equal((byte)11, first);
+        Assert.Equal((byte)22, second);
+        Assert.Equal(3.5f, third);
+        Assert.Equal(7.0f, rval.field_0);
+    }
+
+    [Fact]
     public void pattern_callback_1_adhoc()
     {
         var x = Interop.pattern_callback_1(value => value + 1, 0);

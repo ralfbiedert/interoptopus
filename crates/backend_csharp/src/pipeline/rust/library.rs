@@ -433,7 +433,7 @@ impl RustLibrary {
         // Output passes
         self.output_master.process(&mut pass_meta, &m.type_all, &m.fns_all)?;
         o.unmanaged_conversion.process(&mut pass_meta, &m.type_managed_conversion, &m.type_all)?;
-        o.unmanaged_names.process(&mut pass_meta, &m.type_all, &m.type_managed_conversion)?;
+        o.unmanaged_names.process(&mut pass_meta, &m.type_all, &o.unmanaged_conversion)?;
         o.enum_ty.process(&mut pass_meta, &self.output_master, &m.type_all, &m.type_struct_class, &m.type_disposable, OperationMode::Rust)?;
         o.enum_body_unmanaged_variant.process(&mut pass_meta, &self.output_master, &m.type_all, &o.unmanaged_names, OperationMode::Rust)?;
         o.enum_body_unmanaged.process(&mut pass_meta, &self.output_master, &m.type_all, &o.unmanaged_conversion, OperationMode::Rust)?;
@@ -454,14 +454,14 @@ impl RustLibrary {
         o.composite_body.process(&mut pass_meta, &self.output_master, &m.type_all, &m.type_struct_class, &m.type_disposable, &o.unmanaged_conversion, &o.composite_body_unmanaged, &o.composite_body_to_unmanaged, &o.composite_body_as_unmanaged)?;
         o.composites.process(&mut pass_meta, &self.output_master, &m.type_all, &o.composite_ty, &o.composite_body)?;
         o.delegates_class.process(&mut pass_meta, &self.output_master, &m.type_all, &o.unmanaged_names, &o.unmanaged_conversion)?;
-        o.delegates_signature.process(&mut pass_meta, &self.output_master, &m.type_all)?;
-        o.slices.process(&mut pass_meta, &self.output_master, &m.type_all, &m.type_managed_conversion, &o.unmanaged_names)?;
-        o.vecs.process(&mut pass_meta, &self.output_master, &m.type_all, &m.type_managed_conversion, &o.unmanaged_names, &m.pattern_vec)?;
+        o.delegates_signature.process(&mut pass_meta, &self.output_master, &m.type_all, &o.unmanaged_names, &o.unmanaged_conversion)?;
+        o.slices.process(&mut pass_meta, &self.output_master, &m.type_all, &m.type_managed_conversion, &o.unmanaged_names, &o.unmanaged_conversion)?;
+        o.vecs.process(&mut pass_meta, &self.output_master, &m.type_all, &m.type_managed_conversion, &o.unmanaged_names, &o.unmanaged_conversion, &m.pattern_vec)?;
         o.fns_rust.process(&mut pass_meta, &self.output_master, &m.fns_all, &m.type_all)?;
         o.fns_guard.process(&mut pass_meta, &self.output_master, &m.fns_all, &m.type_all, &self.meta_info)?;
         o.fns_overload_simple.process(&mut pass_meta, &self.output_master, &m.fns_all, &m.type_all)?;
         o.fns_overload_body.process(&mut pass_meta, &self.output_master, &m.fns_all, &m.type_all, &m.type_overload_all, &m.type_trampoline)?;
-        o.asynk.process(&mut pass_meta, &self.output_master, &m.type_all, &m.type_trampoline)?;
+        o.asynk.process(&mut pass_meta, &self.output_master, &m.type_all, &m.type_trampoline, &o.unmanaged_names, &o.unmanaged_conversion)?;
         o.service_body_ctors.process(&mut pass_meta, &self.output_master, &m.service_all, &m.service_ctor_shape, &m.fns_all, &m.type_all, &m.service_method_names)?;
         o.service_body_methods.process(&mut pass_meta, &self.output_master, &m.service_all, &m.fns_all, &m.type_all, &m.service_method_names, &m.type_trampoline)?;
         o.services.process(&mut pass_meta, &self.output_master, &m.service_all, &m.fns_all, &m.type_all, &o.service_body_ctors, &o.service_body_methods)?;

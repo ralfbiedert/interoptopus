@@ -26,7 +26,7 @@ internal unsafe struct Unmanaged
         {%- if field.custom_to_managed %}
         {{ field.custom_to_managed | indent(width = 8) }}
         {%- else %}
-        _managed.{{ field.name }} = {{ field.name }}{{ field.to_managed }};
+        _managed.{{ field.name }} = {{ field.to_managed }};
         {%- endif %}
         {%- endfor %}
         return _managed;

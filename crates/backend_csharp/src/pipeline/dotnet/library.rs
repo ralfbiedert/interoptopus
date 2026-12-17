@@ -344,7 +344,7 @@ impl DotnetLibrary {
         o.register_items.process(&mut pass_meta, &mut self.output_master, &m.plugin_interface, &m.service_interfaces)?;
         o.using.process(&mut pass_meta, &self.output_master)?;
         o.unmanaged_conversion.process(&mut pass_meta, &m.type_managed_conversion, &m.type_all)?;
-        o.unmanaged_names.process(&mut pass_meta, &m.type_all, &m.type_managed_conversion)?;
+        o.unmanaged_names.process(&mut pass_meta, &m.type_all, &o.unmanaged_conversion)?;
         o.conversion_fields.process(&mut pass_meta, &self.output_master, &m.type_all)?;
         o.composite_ty.process(&mut pass_meta, &self.output_master, &m.type_all, &m.type_struct_class, &m.type_disposable)?;
         o.composite_body_unmanaged.process(&mut pass_meta, &self.output_master, &m.type_all, &m.type_struct_class, &o.unmanaged_conversion, &o.unmanaged_names, &o.conversion_fields)?;
@@ -366,7 +366,7 @@ impl DotnetLibrary {
         o.enums.process(&mut pass_meta, &self.output_master, &m.type_all, &o.enum_ty, &o.enum_body)?;
         o.util.process(&mut pass_meta, &self.output_master, &m.type_all)?;
         o.delegates_class.process(&mut pass_meta, &self.output_master, &m.type_all, &o.unmanaged_names, &o.unmanaged_conversion)?;
-        o.delegates_signature.process(&mut pass_meta, &self.output_master, &m.type_all)?;
+        o.delegates_signature.process(&mut pass_meta, &self.output_master, &m.type_all, &o.unmanaged_names, &o.unmanaged_conversion)?;
         o.pattern_bools.process(&mut pass_meta, &self.output_master, &m.type_all)?;
         o.wire_buffer.process(&mut pass_meta, &self.output_master, &m.wire_helpers, &self.inventory.functions, &self.inventory.types)?;
         o.wire_types.process(&mut pass_meta, &self.output_master, &m.type_all, &m.id_maps, &self.inventory.types)?;

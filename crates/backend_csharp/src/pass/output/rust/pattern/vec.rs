@@ -35,6 +35,7 @@ impl Pass {
         types: &model::common::types::all::Pass,
         managed_conversion: &model::common::types::info::managed_conversion::Pass,
         unmanaged_names: &output::common::conversion::unmanaged_names::Pass,
+        unmanaged_conversion: &output::common::conversion::unmanaged_conversion::Pass,
         pattern_vec: &model::rust::pattern::vec::Pass,
     ) -> OutputResult {
         let templates = output_master.templates();
@@ -76,12 +77,14 @@ impl Pass {
                     context.insert("unmanaged_element_type", &unmanaged_name);
                     context.insert("create_entry_point", &helpers.create_entry_point);
                     context.insert("destroy_entry_point", &helpers.destroy_entry_point);
-                    let (element_to_unmanaged, element_to_managed) = match element_conversion {
-                        ManagedConversion::Into => ("IntoUnmanaged", "IntoManaged"),
-                        _ => ("AsUnmanaged", "ToManaged"),
+                    let element_to_unmanaged = match element_conversion {
+                        ManagedConversion::Into => unmanaged_conversion.to_unmanaged_expr(element_ty_id, "_data[i]"),
+                        _ => unmanaged_conversion.as_unmanaged_expr(element_ty_id, "_data[i]"),
                     };
-                    context.insert("element_to_unmanaged", element_to_unmanaged);
-                    context.insert("element_to_managed", element_to_managed);
+                    let element_from_unmanaged = unmanaged_conversion.to_managed_expr(element_ty_id, "_element");
+                    context.insert("element_to_unmanaged", &element_to_unmanaged);
+                    context.insert("element_from_unmanaged", &element_from_unmanaged);
+                    context.insert("is_scalar", &unmanaged_conversion.is_scalar(element_ty_id));
                     templates.render("rust/pattern/vec/marshalling.cs", &context)?
                 };
 

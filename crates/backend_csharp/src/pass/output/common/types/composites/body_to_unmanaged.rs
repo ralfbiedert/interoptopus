@@ -36,6 +36,9 @@ impl Pass {
 
         for (type_id, ty) in types.iter() {
             let TypeKind::Composite(composite) = &ty.kind else { continue };
+            if managed.is_scalar(*type_id) {
+                continue;
+            }
 
             let name = &ty.name;
             let to_unmanaged = managed.to_unmanaged_name(*type_id);
@@ -47,9 +50,9 @@ impl Pass {
                     let suffix = managed.to_unmanaged_suffix(f.ty);
                     let is_nullable = nullable.is_nullable(f.ty).unwrap_or(false);
                     let to_unmanaged = if is_nullable && !suffix.is_empty() {
-                        format!("?{suffix} ?? default")
+                        format!("{}?{suffix} ?? default", f.name)
                     } else {
-                        suffix.to_string()
+                        managed.to_unmanaged_expr(f.ty, &f.name)
                     };
 
                     let mut m = HashMap::new();

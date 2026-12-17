@@ -6,6 +6,8 @@
 
 use crate::lang::functions::FunctionKind;
 use crate::lang::functions::overload::OverloadKind;
+use crate::lang::types::csharp;
+use crate::lang::types::kind::{Pointer, PointerKind, TypeKind};
 use crate::output::{FileType, Output};
 use crate::pass::{OutputResult, PassInfo, format_docs, model, output};
 use interoptopus_backends::template::Context;
@@ -33,6 +35,7 @@ impl Pass {
         types: &model::common::types::all::Pass,
     ) -> OutputResult {
         let templates = output_master.templates();
+        let primitive_bool = csharp::primitive_bool();
 
         for output in output_master.outputs_of(FileType::Csharp) {
             let mut imports = Vec::new();
@@ -61,9 +64,18 @@ impl Pass {
                         .ok_or_else(|| crate::Error::from(format!("arg `{}` of overload `{}`", arg.name, name)))?;
                     let mut m = HashMap::new();
                     m.insert("name", arg.name.clone());
-                    let decorated = match &arg_type.decorators.param {
+                    let is_primitive_bool_ref = matches!(
+                        arg_type.kind,
+                        TypeKind::Pointer(Pointer { kind: PointerKind::ByRef | PointerKind::ByOut, target }) if target == primitive_bool
+                    );
+                    let base = match &arg_type.decorators.param {
                         Some(d) => format!("{d} {}", arg_type.name),
                         None => arg_type.name.clone(),
+                    };
+                    let decorated = if arg.ty == primitive_bool || is_primitive_bool_ref {
+                        format!("[MarshalUsing(typeof(Bool.PrimitiveMarshaller))] {base}")
+                    } else {
+                        base
                     };
                     m.insert("ty", decorated);
                     args.push(m);

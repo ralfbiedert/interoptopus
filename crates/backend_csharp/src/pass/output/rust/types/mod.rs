@@ -6,7 +6,6 @@
 
 pub mod asynk;
 
-use crate::lang::types::ManagedConversion;
 use crate::lang::types::csharp;
 use crate::pass::model;
 use crate::pass::model::rust::types::info::trampoline::{Trampoline, TrampolineShape};
@@ -20,7 +19,7 @@ use crate::pass::model::rust::types::info::trampoline::{Trampoline, TrampolineSh
 /// next to the passes that consume it because Rust pass modules don't
 /// import each other directly.
 pub mod asynk_naming {
-    use super::{ManagedConversion, Trampoline, TrampolineShape, csharp, model};
+    use super::{Trampoline, TrampolineShape, csharp, model};
 
     /// Capitalises the first character so trampoline class names look like proper
     /// C# identifiers (`uint` → `Uint`, `void` → `Void`).
@@ -61,11 +60,15 @@ pub mod asynk_naming {
         }
     }
 
-    /// Full payload C# expression, e.g. `AsyncOutcomeOf<uint>` or
-    /// `AsyncOutcomeOf<Vec3f32.Unmanaged>`. Empty string for `BareVoid`
+    /// Full payload C# expression, e.g. `AsyncOutcomeOf<uint>`, `AsyncOutcomeOf<byte>`,
+    /// or `AsyncOutcomeOf<Vec3f32.Unmanaged>`. Empty string for `BareVoid`
     /// (no payload beyond the discriminant byte).
     #[must_use]
-    pub fn payload_full(t: &Trampoline, types: &model::common::types::all::Pass) -> String {
+    pub fn payload_full(
+        t: &Trampoline,
+        types: &model::common::types::all::Pass,
+        unmanaged_names: &crate::pass::output::common::conversion::unmanaged_names::Pass,
+    ) -> String {
         let Some(payload_id) = t.payload_inner else {
             return String::new();
         };
@@ -73,7 +76,7 @@ pub mod asynk_naming {
             return String::new();
         };
         let inner = if t.shape.payload_is_unmanaged() {
-            format!("{}.Unmanaged", payload_ty.name)
+            unmanaged_names.name(payload_id).cloned().unwrap_or_else(|| format!("{}.Unmanaged", payload_ty.name))
         } else {
             payload_ty.name.clone()
         };
@@ -83,13 +86,17 @@ pub mod asynk_naming {
         format!("{outcome}<{inner}>")
     }
 
-    /// Method name used to convert `outcome.Value` from its `.Unmanaged` form
-    /// back to the managed form. Only meaningful when the payload is unmanaged.
+    /// Expression lifting `outcome.Value` from its unmanaged wire form back to the
+    /// managed form. Only meaningful when the payload is unmanaged.
     #[must_use]
-    pub fn managed_conversion_method(mc: ManagedConversion) -> &'static str {
-        match mc {
-            ManagedConversion::Into => "IntoManaged",
-            _ => "ToManaged",
+    pub fn result_to_managed_expr(t: &Trampoline, unmanaged_conversion: &crate::pass::output::common::conversion::unmanaged_conversion::Pass) -> String {
+        let Some(payload_id) = t.payload_inner else {
+            return String::new();
+        };
+        if t.shape.payload_is_unmanaged() {
+            unmanaged_conversion.to_managed_expr(payload_id, "outcome.Value")
+        } else {
+            "outcome.Value".to_string()
         }
     }
 
@@ -101,19 +108,24 @@ pub mod asynk_naming {
         pub field_name: String,
         pub task_inner_name: String,
         pub payload_full: String,
-        pub managed_conversion_method: &'static str,
+        pub result_to_managed_expr: String,
         pub shape: TrampolineShape,
         pub is_task_void: bool,
     }
 
     #[must_use]
-    pub fn names_for(t: &Trampoline, types: &model::common::types::all::Pass) -> Names {
+    pub fn names_for(
+        t: &Trampoline,
+        types: &model::common::types::all::Pass,
+        unmanaged_names: &crate::pass::output::common::conversion::unmanaged_names::Pass,
+        unmanaged_conversion: &crate::pass::output::common::conversion::unmanaged_conversion::Pass,
+    ) -> Names {
         Names {
             class_name: class_name(t, types),
             field_name: field_name(t, types),
             task_inner_name: task_inner_name(t, types),
-            payload_full: payload_full(t, types),
-            managed_conversion_method: managed_conversion_method(t.managed_conversion),
+            payload_full: payload_full(t, types, unmanaged_names),
+            result_to_managed_expr: result_to_managed_expr(t, unmanaged_conversion),
             shape: t.shape,
             is_task_void: t.is_task_void(),
         }

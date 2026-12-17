@@ -1,8 +1,12 @@
-//! Maps each type to its unmanaged name: plain name if `AsIs`, `Name.Unmanaged` otherwise.
+//! Maps each type to its unmanaged C# FFI type name.
+//!
+//! Uses the plain managed name for `AsIs`, the underlying scalar primitive for
+//! scalar-backed wrappers (`Bool`, fieldless enums, scalar `#[ffi(transparent)]`
+//! structs), or `Name.Unmanaged` for struct-backed types.
 
 use crate::lang::TypeId;
-use crate::lang::types::ManagedConversion;
-use crate::pass::{OutputResult, PassInfo, model};
+use crate::lang::types::UnmanagedRepr;
+use crate::pass::{OutputResult, PassInfo, model, output};
 use std::collections::HashMap;
 
 #[derive(Default)]
@@ -23,15 +27,15 @@ impl Pass {
         &mut self,
         _pass_meta: &mut crate::pass::PassMeta,
         types: &model::common::types::all::Pass,
-        managed_conversion: &model::common::types::info::managed_conversion::Pass,
+        unmanaged_conversion: &output::common::conversion::unmanaged_conversion::Pass,
     ) -> OutputResult {
         for (type_id, ty) in types.iter() {
             let managed_name = &ty.name;
 
-            let unmanaged_name = match managed_conversion.managed_conversion(*type_id) {
-                Some(ManagedConversion::AsIs) => managed_name.clone(),
-                Some(_) => format!("{managed_name}.Unmanaged"),
-                None => managed_name.clone(),
+            let unmanaged_name = match unmanaged_conversion.repr(*type_id) {
+                Some(UnmanagedRepr::AsIs) | None => managed_name.clone(),
+                Some(UnmanagedRepr::Scalar { scalar_name, .. }) => scalar_name.clone(),
+                Some(UnmanagedRepr::Struct { .. }) => format!("{managed_name}.Unmanaged"),
             };
 
             self.names.insert(*type_id, unmanaged_name);

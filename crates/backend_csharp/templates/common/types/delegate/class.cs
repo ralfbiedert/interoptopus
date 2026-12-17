@@ -50,14 +50,14 @@ delegate void {{ name }}Destructor(IntPtr data);
         try
         {
             {% if not is_void %}
-            return _managed({% for arg in args %}{{ arg.name }}{{ arg.to_managed }}{% if not loop.last %}, {% endif %}{% endfor %}){{ rval_to_unmanaged }};
+            return {{ managed_call }};
             {% else %}
-            _managed({% for arg in args %}{{ arg.name }}{{ arg.to_managed }}{% if not loop.last %}, {% endif %}{% endfor %});
+            {{ managed_call }};
             {% endif %}
         }
-        catch (Exception e)
+        catch (Exception __exception)
         {
-            _exception = e;
+            _exception = __exception;
             {% if not is_void %}
             return default;
             {% else %}
@@ -72,9 +72,9 @@ delegate void {{ name }}Destructor(IntPtr data);
     {
         var __target = Marshal.GetDelegateForFunctionPointer<{{ name }}Native>(_ptr);
         {% if not is_void %}
-        return __target({% for arg in args %}{{ arg.name }}{{ arg.to_unmanaged }}, {% endfor %}_data){{ rval_to_managed }};
+        return {{ native_call }};
         {% else %}
-        __target({% for arg in args %}{{ arg.name }}{{ arg.to_unmanaged }}, {% endfor %}_data);
+        {{ native_call }};
         {% endif %}
     }
 

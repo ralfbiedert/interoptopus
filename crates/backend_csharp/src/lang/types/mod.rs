@@ -17,6 +17,32 @@ pub enum ManagedConversion {
     Into,
 }
 
+/// How a managed C# type is represented across the native FFI boundary.
+///
+/// Separates scalar-backed managed wrappers (`Bool`, fieldless `#[ffi]` enums, and
+/// scalar `#[ffi(transparent)]` structs) from struct-backed unmanaged types so C#
+/// matches Rust's scalar calling convention on platforms such as Apple ARM64 and
+/// Windows x64.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum UnmanagedRepr {
+    /// Passed directly as-is with no conversion (`byte`, `uint`, `IntPtr`, …).
+    AsIs,
+    /// Managed wrapper whose Rust ABI is a primitive scalar rather than a C struct.
+    Scalar {
+        /// The C# scalar type name used at the FFI boundary (e.g. `"byte"`, `"float"`).
+        scalar_name: String,
+        /// The managed C# wrapper type name (e.g. `"Bool"`, `"Color"`, `"TransparentF32"`).
+        managed_name: String,
+        /// True for Rust's primitive `bool`, which requires normalizing non-canonical bytes to `0`/`1`.
+        is_primitive_bool: bool,
+    },
+    /// Managed type whose native ABI is a nested `{Name}.Unmanaged` C# struct.
+    Struct {
+        /// Ownership semantics (`To` for copy, `Into` for move).
+        conversion: ManagedConversion,
+    },
+}
+
 #[derive(Clone, Debug)]
 pub enum MarshalAs {
     LPStr,

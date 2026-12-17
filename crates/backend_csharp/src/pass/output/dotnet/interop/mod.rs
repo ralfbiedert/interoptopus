@@ -62,12 +62,7 @@ pub(super) fn unmanaged_args(
         })
         .collect();
 
-    let forward: Vec<String> = func
-        .signature
-        .arguments
-        .iter()
-        .map(|a| format!("{}{}", a.name, unmanaged_conversion.to_managed_suffix(a.ty)))
-        .collect();
+    let forward: Vec<String> = func.signature.arguments.iter().map(|a| unmanaged_conversion.to_managed_expr(a.ty, &a.name)).collect();
 
     (args.join(", "), forward.join(", "))
 }
@@ -98,7 +93,7 @@ pub(super) fn unmanaged_args_except_last(
         .arguments
         .iter()
         .take(n)
-        .map(|a| format!("{}{}", a.name, unmanaged_conversion.to_managed_suffix(a.ty)))
+        .map(|a| unmanaged_conversion.to_managed_expr(a.ty, &a.name))
         .collect();
 
     (args.join(", "), forward.join(", "))
@@ -144,8 +139,8 @@ pub(super) fn async_continuation(
     let success = if is_void {
         "cb.UnsafeComplete()".to_string()
     } else {
-        let suffix = unmanaged_conversion.to_unmanaged_suffix(inner_id);
-        format!("cb.UnsafeComplete(t.Result{suffix})")
+        let expr = unmanaged_conversion.to_unmanaged_expr(inner_id, "t.Result");
+        format!("cb.UnsafeComplete({expr})")
     };
     if has_result_passthrough {
         format!("ContinueWith(t => {{ if (t.IsCanceled) cb.UnsafeCompleteCancelled(); else {success}; }})")
