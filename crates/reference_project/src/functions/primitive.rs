@@ -13,6 +13,12 @@ pub fn primitive_bool(x: bool) -> bool {
 }
 
 #[ffi]
+pub fn primitive_bool_ref(x: &mut bool) -> bool {
+    *x = !*x;
+    *x
+}
+
+#[ffi]
 pub fn primitive_u8(x: u8) -> u8 {
     u8::MAX - x
 }

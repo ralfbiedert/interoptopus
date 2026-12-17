@@ -1,7 +1,13 @@
 use crate::types::basic::Vec3f32;
 use crate::types::complex::Layer3;
-use crate::types::enums::{EnumNegative, EnumPayload};
+use crate::types::enums::{EnumDocumented, EnumNegative, EnumPayload};
 use interoptopus::ffi;
+
+#[ffi]
+pub struct EnumDocumentedPair {
+    pub x: EnumDocumented,
+    pub y: EnumDocumented,
+}
 
 #[ffi]
 pub fn enums_1(_: EnumPayload) {}
@@ -37,4 +43,37 @@ pub fn enums_4(x: Layer3<ffi::String>) -> ffi::String {
 #[ffi]
 pub fn enums_5(x: EnumNegative) -> EnumNegative {
     x
+}
+
+#[ffi]
+#[allow(clippy::too_many_arguments)]
+pub fn enums_unit_stack(_a: u32, _b: u32, _c: u32, _d: u32, _e: u32, _f: u32, _g: u32, _h: u32, x: EnumDocumented, y: EnumDocumented) -> EnumDocumentedPair {
+    EnumDocumentedPair { x, y }
+}
+
+#[ffi]
+pub fn enums_unit_ref(x: &mut EnumDocumented) -> EnumDocumented {
+    match *x {
+        EnumDocumented::A => {
+            *x = EnumDocumented::B;
+            EnumDocumented::B
+        }
+        EnumDocumented::B => {
+            *x = EnumDocumented::C;
+            EnumDocumented::C
+        }
+        EnumDocumented::C => {
+            *x = EnumDocumented::A;
+            EnumDocumented::A
+        }
+    }
+}
+
+#[ffi]
+pub fn enums_unit_slice(s: ffi::Slice<EnumDocumented>) -> EnumDocumented {
+    match s.as_slice().last() {
+        Some(EnumDocumented::B) => EnumDocumented::B,
+        Some(EnumDocumented::C) => EnumDocumented::C,
+        Some(EnumDocumented::A) | None => EnumDocumented::A,
+    }
 }

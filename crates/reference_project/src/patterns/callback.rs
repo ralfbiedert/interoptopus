@@ -90,3 +90,66 @@ pub fn pattern_callback_9(x: Pointers) -> i32 {
     x.call(&a, &mut b);
     b
 }
+
+// Exhaust the eight integer argument registers on ARM64 so both flags go on the stack.
+#[allow(clippy::too_many_arguments)]
+pub mod flags {
+    use interoptopus::{callback, ffi};
+
+    callback!(Flags(a: u32, b: u32, c: u32, d: u32, e: u32, f: u32, g: u32, h: u32, x: ffi::Bool, y: ffi::Bool));
+}
+
+#[ffi]
+pub fn pattern_callback_flags(callback: flags::Flags) {
+    callback.call(1, 2, 3, 4, 5, 6, 7, 8, ffi::Bool::FALSE, ffi::Bool::TRUE);
+}
+
+#[allow(clippy::too_many_arguments)]
+pub mod enum_flags {
+    use crate::types::enums::EnumDocumented;
+    use interoptopus::callback;
+
+    callback!(EnumFlags(a: u32, b: u32, c: u32, d: u32, e: u32, f: u32, g: u32, h: u32, x: EnumDocumented, y: EnumDocumented) -> EnumDocumented);
+}
+
+#[ffi]
+pub fn pattern_callback_enum_flags(callback: enum_flags::EnumFlags) -> crate::types::enums::EnumDocumented {
+    callback.call(1, 2, 3, 4, 5, 6, 7, 8, crate::types::enums::EnumDocumented::B, crate::types::enums::EnumDocumented::C)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub mod transparent_flags {
+    use crate::types::transparent::{TransparentByte, TransparentF32};
+    use interoptopus::callback;
+
+    callback!(TransparentFlags(
+        a: u32,
+        b: u32,
+        c: u32,
+        d: u32,
+        e: u32,
+        f: u32,
+        g: u32,
+        h: u32,
+        x: TransparentByte,
+        y: TransparentByte,
+        z: TransparentF32
+    ) -> TransparentF32);
+}
+
+#[ffi]
+pub fn pattern_callback_transparent_flags(callback: transparent_flags::TransparentFlags) -> crate::types::transparent::TransparentF32 {
+    callback.call(
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        crate::types::transparent::TransparentByte(11),
+        crate::types::transparent::TransparentByte(22),
+        crate::types::transparent::TransparentF32(3.5),
+    )
+}

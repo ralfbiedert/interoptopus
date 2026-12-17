@@ -117,12 +117,16 @@ impl Pass {
             let marshaller_to_unmanaged = managed.to_unmanaged_name(*type_id);
             let marshaller_to_managed = managed.to_managed_name(*type_id);
             let result_interface = result_interface(type_kind, types, mode);
+            let scalar_type = managed.scalar_type(*type_id);
+            let is_scalar = scalar_type.is_some();
 
             let mut context = Context::new();
             context.insert("name", name);
             context.insert("struct_or_class", struct_or_class);
             context.insert("is_disposable", &is_disposable);
             context.insert("is_managed_only", &is_managed_only);
+            context.insert("is_scalar", &is_scalar);
+            context.insert("scalar_type", scalar_type.unwrap_or(""));
             context.insert("visibility", &visibility);
             context.insert("is_result", &result_interface.is_some());
             context.insert("result_ok_name", result_interface.as_ref().map_or("", |r| r.ok_name.as_str()));

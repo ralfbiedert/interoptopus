@@ -38,7 +38,7 @@ internal class {{ trampoline_name }}
         tcs.SetResult(outcome.Value);
         {%- elif shape == "BareUnmanaged" -%}
         var outcome = *({{ payload_full }}*)data;
-        var managed = outcome.Value.{{ result_to_managed }}();
+        var managed = {{ result_to_managed_expr }};
         tcs.SetResult(managed);
         {%- elif shape == "ResultDirect" -%}
         var outcome = *({{ payload_full }}*)data;
@@ -47,7 +47,7 @@ internal class {{ trampoline_name }}
         else { tcs.SetException(managed.ExceptionForVariant()); }
         {%- elif shape == "ResultUnmanaged" -%}
         var outcome = *({{ payload_full }}*)data;
-        var managed = outcome.Value.{{ result_to_managed }}();
+        var managed = {{ result_to_managed_expr }};
         if (managed.IsOk) { tcs.SetResult({% if is_task_void %}true{% else %}managed.AsOk(){% endif %}); }
         else { tcs.SetException(managed.ExceptionForVariant()); }
         {%- endif %}

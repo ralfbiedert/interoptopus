@@ -6,7 +6,7 @@
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="..\..\..\..\..\target\debug\*reference_project*">
+    <Content Include="..\..\..\..\..\target\$(Configuration.ToLowerInvariant())\*reference_project*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

@@ -37,6 +37,9 @@ impl Pass {
 
         for (type_id, ty) in types.iter() {
             let TypeKind::Composite(composite) = &ty.kind else { continue };
+            if managed.is_scalar(*type_id) {
+                continue;
+            }
 
             let name = &ty.name;
 
@@ -61,7 +64,7 @@ impl Pass {
                         m.insert("type", Value::normal_string(&ty_name));
                     }
 
-                    let to_managed = managed.to_managed_suffix(f.ty).to_string();
+                    let to_managed = managed.to_managed_expr(f.ty, &f.name);
                     m.insert("to_managed", Value::normal_string(&to_managed));
                     if let Some(custom) = field_conversions.custom_to_managed(*type_id, &f.name) {
                         m.insert("custom_to_managed", Value::normal_string(custom));

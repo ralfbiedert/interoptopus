@@ -56,10 +56,16 @@ public partial class {{ name }}
             ThrowIfDisposed();
             if (i < 0 || (ulong)i >= _len) throw new IndexOutOfRangeException();
             if (_data == IntPtr.Zero) { throw new NullReferenceException(); }
+            {%- if is_scalar %}
+            var size = sizeof({{ unmanaged_element_type }});
+            var ptr = IntPtr.Add(_data, i * size);
+            var unmanaged = *({{ unmanaged_element_type }}*)ptr;
+            {%- else %}
             var size = Marshal.SizeOf<{{ unmanaged_element_type }}>();
             var ptr = IntPtr.Add(_data, i * size);
             var unmanaged = Marshal.PtrToStructure<{{ unmanaged_element_type }}>(ptr);
-            return unmanaged.{{ element_to_managed }}();
+            {%- endif %}
+            return {{ element_from_unmanaged }};
         }
     }
 {% endif %}
@@ -168,15 +174,23 @@ public sealed class {{ name }}Lease : IDisposable
 
     internal static unsafe {{ name }}Lease From({{ element_type }}[] managed)
     {
+        {%- if is_scalar %}
+        var size = sizeof({{ unmanaged_element_type }});
+        {%- else %}
         var size = Marshal.SizeOf<{{ unmanaged_element_type }}>();
+        {%- endif %}
         var allocation = new Allocation(checked(size * managed.Length));
         try
         {
             for (var i = 0; i < managed.Length; ++i)
             {
-                var unmanaged = managed[i].AsUnmanaged();
+                var unmanaged = {{ element_as_unmanaged }};
                 var dst = IntPtr.Add(allocation.DangerousGetHandle(), i * size);
+                {%- if is_scalar %}
+                *({{ unmanaged_element_type }}*)dst = unmanaged;
+                {%- else %}
                 Marshal.StructureToPtr(unmanaged, dst, false);
+                {%- endif %}
             }
             return new {{ name }}Lease(allocation, managed);
         }

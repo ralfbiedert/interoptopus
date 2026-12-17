@@ -1,5 +1,6 @@
 //! Writes function import declarations.
 
+use crate::lang::types::csharp;
 use crate::output::{FileType, Output};
 use crate::pass::{OutputResult, PassInfo, format_docs, model, output};
 use interoptopus_backends::template::Context;
@@ -27,6 +28,7 @@ impl Pass {
         types: &model::common::types::all::Pass,
     ) -> OutputResult {
         let templates = output_master.templates();
+        let primitive_bool = csharp::primitive_bool();
 
         for output in output_master.outputs_of(FileType::Csharp) {
             let mut imports = Vec::new();
@@ -49,9 +51,13 @@ impl Pass {
                         .ok_or_else(|| crate::Error::from(format!("arg `{}` of function `{}`", arg.name, name)))?;
                     let mut m = HashMap::new();
                     m.insert("name", arg.name.clone());
-                    let decorated = match &arg_type.decorators.param {
-                        Some(d) => format!("{d} {}", arg_type.name),
-                        None => arg_type.name.clone(),
+                    let decorated = if arg.ty == primitive_bool {
+                        format!("[MarshalUsing(typeof(Bool.PrimitiveMarshaller))] {}", arg_type.name)
+                    } else {
+                        match &arg_type.decorators.param {
+                            Some(d) => format!("{d} {}", arg_type.name),
+                            None => arg_type.name.clone(),
+                        }
                     };
                     m.insert("ty", decorated);
                     args.push(m);

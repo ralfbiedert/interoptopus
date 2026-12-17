@@ -38,6 +38,8 @@ impl Pass {
         output_master: &output::common::master::Pass,
         types: &model::common::types::all::Pass,
         trampoline: &model::rust::types::info::trampoline::Pass,
+        unmanaged_names: &output::common::conversion::unmanaged_names::Pass,
+        unmanaged_conversion: &output::common::conversion::unmanaged_conversion::Pass,
     ) -> OutputResult {
         let templates = output_master.templates();
 
@@ -57,7 +59,7 @@ impl Pass {
                     continue;
                 }
 
-                let names = asynk_naming::names_for(t, types);
+                let names = asynk_naming::names_for(t, types, unmanaged_names, unmanaged_conversion);
 
                 if !emitted_trampoline_names.insert(names.class_name.clone()) {
                     continue;
@@ -69,7 +71,7 @@ impl Pass {
                 context.insert("payload_full", &names.payload_full);
                 context.insert("task_inner_ty", &names.task_inner_name);
                 context.insert("is_task_void", &names.is_task_void);
-                context.insert("result_to_managed", &names.managed_conversion_method);
+                context.insert("result_to_managed_expr", &names.result_to_managed_expr);
 
                 let rendered = templates.render("rust/types/asynk/trampoline.cs", &context)?;
                 rendered_trampolines.push(rendered);

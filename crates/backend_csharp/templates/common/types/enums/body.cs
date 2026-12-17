@@ -1,9 +1,31 @@
 {%- if not is_managed_only -%}
+{%- if is_scalar -%}
+[NativeMarshalling(typeof(Marshaller))]
+{% else -%}
 [NativeMarshalling(typeof(MarshallerMeta))]
+{% endif -%}
 {% endif -%}
 {{ visibility }} partial {{ struct_or_class }} {{ name }}{% if is_result or is_disposable %} : {% if is_result %}IResult<{{ result_ok_name }}, {{ result_err_name }}>{% if is_disposable %}, {% endif %}{% endif %}{% if is_disposable %}IDisposable{% endif %}{% endif %}
 {
 {%- if not is_managed_only %}
+{%- if is_scalar %}
+    {{ _fns_decorators_all | indent }}
+    {{ _fns_decorators_internal | indent }}
+    internal static {{ name }} FromUnmanaged({{ scalar_type }} unmanaged)
+    {
+        var _managed = new {{ name }}();
+        _managed._variant = unmanaged;
+        return _managed;
+    }
+
+    {{ _fns_decorators_all | indent }}
+    {{ _fns_decorators_internal | indent }}
+    internal {{ scalar_type }} ToUnmanaged() => _variant;
+
+    {{ _fns_decorators_all | indent }}
+    {{ _fns_decorators_internal | indent }}
+    internal {{ scalar_type }} AsUnmanaged() => _variant;
+{%- else %}
     {%- for item in unmanaged_variants %}
     {{ item | indent }}
     {% endfor %}
@@ -13,6 +35,7 @@
     {{ to_unmanaged | indent }}
 
     {{ as_unmanaged | indent }}
+{%- endif %}
 {% endif %}
     {{ exception_for_variant | indent }}
 
@@ -46,6 +69,14 @@
     }
 {% endif -%}
 {%- if not is_managed_only %}
+{%- if is_scalar %}
+    [CustomMarshaller(typeof({{ name }}), MarshalMode.Default, typeof(Marshaller))]
+    internal static class Marshaller
+    {
+        public static {{ scalar_type }} ConvertToUnmanaged({{ name }} managed) => managed.ToUnmanaged();
+        public static {{ name }} ConvertToManaged({{ scalar_type }} unmanaged) => FromUnmanaged(unmanaged);
+    }
+{%- else %}
     [CustomMarshaller(typeof({{ name }}), MarshalMode.Default, typeof(Marshaller))]
     private struct MarshallerMeta { }
 
@@ -75,6 +106,7 @@
         {{ _fns_decorators_all | indent(width = 8) }}
         public void Free() {}
     }
+{%- endif %}
 
 {% endif -%}
 }

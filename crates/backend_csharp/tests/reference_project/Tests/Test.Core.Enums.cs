@@ -97,4 +97,37 @@ public class TestEnums
 
         Assert.Equal("hello", Interop.enums_4(l3).String);
     }
+
+    [Fact]
+    public void enums_5()
+    {
+        Assert.Equal(EnumNegative.A, Interop.enums_5(EnumNegative.A));
+        Assert.Equal(EnumNegative.B, Interop.enums_5(EnumNegative.B));
+        Assert.Equal(EnumNegative.C, Interop.enums_5(EnumNegative.C));
+    }
+
+    [Fact]
+    public void enums_unit_stack()
+    {
+        var pair = Interop.enums_unit_stack(1, 2, 3, 4, 5, 6, 7, 8, EnumDocumented.B, EnumDocumented.C);
+        Assert.Equal(EnumDocumented.B, pair.x);
+        Assert.Equal(EnumDocumented.C, pair.y);
+    }
+
+    [Fact]
+    public void enums_unit_ref()
+    {
+        var e = EnumDocumented.B;
+        var res = Interop.enums_unit_ref(ref e);
+        Assert.Equal(EnumDocumented.C, e);
+        Assert.Equal(EnumDocumented.C, res);
+    }
+
+    [Fact]
+    public void enums_unit_slice()
+    {
+        using var slice = new[] { EnumDocumented.A, EnumDocumented.B, EnumDocumented.C }.Slice();
+        var last = Interop.enums_unit_slice(slice);
+        Assert.Equal(EnumDocumented.C, last);
+    }
 }

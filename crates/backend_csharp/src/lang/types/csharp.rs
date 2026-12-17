@@ -1,4 +1,12 @@
 use crate::lang::TypeId;
+use interoptopus::lang::types::TypeInfo;
+
+/// Rust primitive `bool` maps to the C# `Bool` managed type, but unlike `ffi::Bool`
+/// it only permits canonical `0` and `1` bytes on the Rust side.
+#[must_use]
+pub(crate) fn primitive_bool() -> TypeId {
+    TypeId::from_id(bool::id().id())
+}
 
 // A C# `string`, and the extra generated types `CStrPtr` and `Utf8String`
 pub const STRING: TypeId = TypeId::new(0xBEA1AB15FD5682B7649431E17CB70B61);

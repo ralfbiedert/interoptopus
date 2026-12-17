@@ -35,6 +35,7 @@ impl Pass {
         types: &model::common::types::all::Pass,
         managed_conversion: &model::common::types::info::managed_conversion::Pass,
         unmanaged_names: &output::common::conversion::unmanaged_names::Pass,
+        unmanaged_conversion: &output::common::conversion::unmanaged_conversion::Pass,
     ) -> OutputResult {
         let templates = output_master.templates();
 
@@ -76,11 +77,11 @@ impl Pass {
                     context.insert("element_type", element_name);
                     context.insert("unmanaged_element_type", &unmanaged_name);
                     context.insert("method", method);
-                    let element_to_managed = match element_conversion {
-                        ManagedConversion::Into => "IntoManaged",
-                        _ => "ToManaged",
-                    };
-                    context.insert("element_to_managed", element_to_managed);
+                    let element_from_unmanaged = unmanaged_conversion.to_managed_expr(element_ty_id, "unmanaged");
+                    let element_as_unmanaged = unmanaged_conversion.as_unmanaged_expr(element_ty_id, "managed[i]");
+                    context.insert("element_from_unmanaged", &element_from_unmanaged);
+                    context.insert("element_as_unmanaged", &element_as_unmanaged);
+                    context.insert("is_scalar", &unmanaged_conversion.is_scalar(element_ty_id));
                     context.insert("has_indexer", &(element_conversion == ManagedConversion::To));
                     templates.render("rust/pattern/slice/marshalling.cs", &context)?
                 };

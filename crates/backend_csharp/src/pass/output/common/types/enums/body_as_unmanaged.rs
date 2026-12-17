@@ -39,6 +39,10 @@ impl Pass {
                 _ => continue,
             };
 
+            if managed.is_scalar(*type_id) {
+                continue;
+            }
+
             let name = &ty.name;
 
             let variants: Vec<HashMap<&str, String>> = data_enum
@@ -46,7 +50,7 @@ impl Pass {
                 .iter()
                 .filter_map(|v| {
                     let variant_ty = super::resolve_service_variant(v.ty?, types, mode);
-                    let as_unmanaged = managed.as_unmanaged_suffix(variant_ty).to_string();
+                    let as_unmanaged = managed.as_unmanaged_expr(variant_ty, &format!("_{}", v.name));
 
                     let mut m = HashMap::new();
                     m.insert("name", v.name.clone());
